@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no, viewport-fit=cover">
+<link rel="preload" href="storm11.webp" as="image" fetchpriority="high">
+<title>玄関の鍵が開かない</title>
+<meta name="theme-color" content="#040705">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;width:100%;height:100%;background:#030605;color:#f6f3e7;overscroll-behavior:none;touch-action:none;overflow:hidden}
+body{font-family:"YuMincho","Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;display:grid;place-items:center;height:100dvh}
+#game{width:min(100vw,61dvh);height:min(100dvh,219vw);position:relative;isolation:isolate;overflow:hidden;container-type:size;background:#070c0b;box-shadow:0 0 120px #14242066}
+canvas,#shade,.panel{position:absolute;inset:0;width:100%;height:100%}
+canvas{touch-action:none}
+#shade{pointer-events:none;background:radial-gradient(ellipse 77% 67% at 50% 46%,transparent 51%,#0205033a 81%,#020403b5),linear-gradient(#03060670,transparent 16%,transparent 80%,#02030387)}
+button{cursor:pointer;background:none;color:inherit;font:inherit;border:0;padding:0;touch-action:none;transition:background .18s,opacity .28s,transform .18s}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:2px solid #fff}
+button:disabled{opacity:.35}
+[hidden]{display:none!important}
+#top{position:absolute;top:max(env(safe-area-inset-top),2.2%);right:4%;left:5.6%;display:flex;align-items:center;gap:6px;text-shadow:0 1px 4px #000;z-index:4;pointer-events:none}
+#day{margin-right:auto;letter-spacing:.08em;white-space:nowrap;font-size:min(3.7cqw,20px)}
+#chapter{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#010202;z-index:5;pointer-events:none}
+#nightName{font-size:8cqw;letter-spacing:.35em;text-indent:.35em;color:#eee8d8}
+#place{font-size:3.7cqw;letter-spacing:.16em;text-indent:.16em;color:#bbb6a7}
+#place:before{content:"";display:block;width:8cqw;height:1px;background:#974338;margin:2.8cqw auto}
+.icon{display:grid;place-items:center;width:44px;height:44px;pointer-events:auto;filter:drop-shadow(0 1px 3px #000)}
+.icon svg{width:23px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.panel{background:linear-gradient(180deg,#01080839,transparent 50%,#010503aa 72%,#010403f5);text-align:center;animation:appear .5s;z-index:2}
+#name{position:absolute;top:13%;right:10%;writing-mode:vertical-rl;font-size:min(10.4cqw,6.05cqh);margin:0;line-height:1.32;letter-spacing:.145em;font-weight:600;text-shadow:0 2px 8px #000,0 0 19px #000,0 0 32px #000}
+#name b{color:#f26c52;font-weight:inherit}
+#name span{display:block;padding-top:2.03em}
+#name small{font-weight:400;display:block;font-size:.3em;letter-spacing:.35em;padding:1em 0 0 .55em;color:#d9d9cd}
+#block{position:absolute;bottom:max(6%,calc(env(safe-area-inset-bottom) + 2%));left:3%;width:94%;display:flex;align-items:center;flex-direction:column;gap:min(2.5cqh,24px)}
+#intro,#desc{margin:0;font-size:clamp(14px,min(4.2cqw,2.2cqh),20px);letter-spacing:.08em;line-height:1.95;text-shadow:0 1px 4px #000}
+#caution{font:12px system-ui;letter-spacing:.05em;color:#d0d3c9}
+.action,#back,.second{display:flex;align-items:center;justify-content:center;letter-spacing:.18em;padding-left:.18em;background:rgba(7,12,12,.6);border:1px solid #f1eddfc9;border-radius:5px;width:min(75%,310px);height:clamp(46px,7.3cqh,72px);font-size:clamp(17px,4.6cqw,22px);box-shadow:0 2px 20px #0004}
+.action{background:#eeeade;color:#101615;border:0;font-weight:600}
+.second{height:46px;font-size:16px;background:#0507058a}
+#play{position:absolute;bottom:max(3.8%,calc(env(safe-area-inset-bottom) + 1%));width:100%;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1.7cqh}
+#back{pointer-events:auto;width:43%;min-width:152px;height:clamp(46px,6.2cqh,64px);font-size:clamp(16px,4cqw,20px)}
+#back svg{width:21px;margin-right:11px}
+#hint{pointer-events:auto;min-height:2.6em;font:500 clamp(14px,3.75cqw,20px) system-ui;display:flex;align-items:center;justify-content:center;letter-spacing:.075em;background:radial-gradient(ellipse,#010504aa,transparent 74%);padding:0 22px;text-shadow:0 2px 4px #000,0 0 7px #000}
+#hint.hot{color:#ff927f}
+#hint:disabled{opacity:1;pointer-events:none}
+#hint.turn{color:#fff1cf;font-weight:600;pointer-events:none}
+@media(hover:hover) and (pointer:fine){#hint.turn::after{content:"　／　→ 長押し";font-size:.8em}}
+#end,#paused{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3cqh;background:#000a}
+#end{background:linear-gradient(#01030399,#040404dc);animation:appear .9s}
+h2{font-weight:500;letter-spacing:.18em;margin:0 0 1cqh .18em;font-size:min(8.6cqw,6.5cqh)}
+#label{font-size:15px;letter-spacing:.24em;color:#cfcec4}
+#end.lost h2{color:#f77a63}
+#desc{margin-bottom:4cqh}
+#paused{z-index:6}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+video{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:fill;transform:translateZ(0) scale(1.028);background:#060907}canvas{transform:translateZ(0)}#game.live canvas{opacity:0}video{transform:translateZ(0)}#entryFilm:not(.current){opacity:0}#game.live video.current{opacity:1}
+#clock{font:500 clamp(19px,5.2cqw,27px)/1.2 ui-monospace,monospace;font-variant-numeric:tabular-nums;min-width:3em;text-align:right;margin-right:.25em;text-shadow:0 2px 7px #000}
+#clock.urgent{color:#ff8167}
+#cue{position:absolute;top:72%;width:100%;text-align:center;font-weight:600;letter-spacing:.08em;font-size:clamp(15px,4.4cqw,21px);text-shadow:0 2px 5px #000,0 0 14px #000;pointer-events:none;z-index:2}
+
+#intro,#desc{padding:0 3%;text-wrap:balance}
+#result{letter-spacing:.1em;font-size:min(7.9cqw,5.1cqh)}
+#end,#paused{background-color:#020605db}
+@media(max-height:540px){#block{gap:1cqh}#name{top:8%;font-size:4.75cqh}}
+#end{gap:clamp(10px,2.25cqh,24px);overflow-y:auto;padding:16px 0;justify-content:safe center;touch-action:pan-y}
+#end>*{flex-shrink:0}
+#end #desc{margin:0;line-height:1.8}
+#end h2{margin-bottom:0}
+#tally{display:flex;gap:13px;align-items:center;letter-spacing:.1em;font-size:14px;color:#eeeade}
+#marks{display:flex;gap:4px}
+#marks i{display:block;width:clamp(12px,4cqw,21px);height:4px;background:#475051;border-radius:1px}
+#marks .ok{background:#eedcb2;box-shadow:0 0 8px #eac78128}
+.lost #marks i.next{background:#e07060}
+#shareBox{width:min(90%,340px);display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:1cqh}
+#shareActions{display:flex;gap:8px;width:100%}
+#shareActions>*{display:flex;flex:1;align-items:center;justify-content:center;gap:6px;min-height:46px;color:#eeeade;background:#101718;border:1px solid #697270;border-radius:5px;text-decoration:none;font:500 clamp(12px,3.6cqw,15px) system-ui;white-space:nowrap;letter-spacing:.02em;touch-action:manipulation}
+#shareActions a:focus-visible{outline:2px solid #fff}
+#shareActions svg{height:16px;width:16px}
+#shareActions>*:active{background:#293435}
+#notice{font:12px/1.4 system-ui;color:#c9cec9;min-height:1.4em;margin:0}
+#manual{width:100%;height:112px;background:#081011;color:#eeeade;padding:8px;resize:none;border:1px solid #697270;border-radius:4px;font-size:16px;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;touch-action:auto}
+#end .second{border:0;box-shadow:none;background:none;font-size:14px;color:#ccc}
+#end.manual{justify-content:flex-start}
+@media(max-height:520px){#end{gap:7px;padding:8px 0}#end #desc{font-size:13px;line-height:1.4}#shareBox{gap:5px}#shareActions>*{min-height:40px}#end .second{height:36px}}
+</style>
+</head>
+<body><main id="game">
+<video playsinline webkit-playsinline muted preload="auto" id="film" disablepictureinpicture></video>
+<video playsinline webkit-playsinline muted preload="auto" id="entryFilm" disablepictureinpicture></video>
+<canvas width="941" height="1672" id="scene" aria-label="紙と同じ形の鍵を選び上にスワイプし、時計回りになぞって回してください"></canvas>
+<div id="shade"></div>
+<div id="top"><span id="day">八階　／　803号室</span><span id="clock" hidden></span>
+<button class="icon" id="sound" aria-label="音を消す"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 8q3.8 4 0 8M19 5q6.4 7 0 14"/></svg></button>
+<button class="icon" id="pause" aria-label="一時停止" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="2.5"/></svg></button></div>
+<section id="title" class="panel">
+<h1 id="name">玄関の<b>鍵</b>が<span>開かない</span></h1>
+<div id="block"><p id="intro">紙と同じ鍵を上にスワイプ。<br>差し込んだら、時計回りになぞれ。</p>
+<button class="action" id="start" disabled>読み込み中</button>
+<div id="caution">突然の恐怖演出と大きな音があります</div></div></section>
+<div id="chapter" hidden><div id="nightName"></div><div id="place"></div></div>
+<div id="cue" hidden></div>
+<div id="play" hidden><button id="hint"></button><button id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9"><path d="M8 4 3 9l5 5M4 9h11a5 5 0 0 1 0 10H9"/></svg><span>振り返る</span></button></div>
+<section id="paused" class="panel" hidden><h2>一時停止</h2><button class="action" id="resume">つづける</button><button class="second" id="exit">タイトルへ</button></section>
+<section id="end" class="panel" hidden><div id="label">団地裏口</div><h2 id="result"></h2><div id="tally"><span id="solved"></span><span aria-hidden="true" id="marks"></span></div>
+<p id="desc"></p>
+<div id="shareBox">
+ <div id="shareActions">
+  <a id="shareX" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="Xの投稿画面を開く"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.45 8.53L23.3 22h-6.87l-5.39-7.06L4.86 22H1.71l7.86-9L1.2 2h7.03l4.88 6.45L18.9 2Zm-1.33 18h1.75L7.24 3.88H5.37Z"/></svg>でシェア</a>
+  <button id="copyResult"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V4h12v1"/></svg>結果をコピー</button>
+ </div>
+ <p id="notice" role="status" aria-live="polite"></p>
+ <textarea id="manual" readonly aria-label="共有する結果" hidden></textarea>
+</div>
+<button class="action" id="retry">もう一度遊ぶ</button><button class="second" id="home">タイトルへ</button></section>
+</main>
+<script src="sound.js?v=803-20"></script><script src="game.js?v=803-20"></script>
+</body></html>
